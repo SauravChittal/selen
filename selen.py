@@ -5,11 +5,16 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 import time
 import re
+import sys
+
+if len(sys.argv) != 4:
+    print(f"Usage: python3 <file.py> <chrome_loc> <ext_path> <witness_path>")
+    exit(0)
 
 chrome_op = Options()
-chrome_op.binary_location = "/home/flash/Downloads/chrome-linux64/chrome"
+chrome_op.binary_location = sys.argv[0]
 
-extensionPath = "/home/flash/Desktop/exten/dist"
+extensionPath = sys.argv[1]
 
 chrome_op.add_argument(f"--load-extension={extensionPath}")
 chrome_op.add_argument("--disable-features=DisableLoadExtensionCommandLineSwitch")
@@ -28,7 +33,7 @@ driver.implicitly_wait(2)
 # Put the file
 
 text = driver.find_element(by=By.ID, value="file")
-text.send_keys("/home/flash/Downloads/residency.eml")
+text.send_keys(sys.argv[2])
 
 
 def runCode(addOrDelTypeCookie: int, addOrDelValCookie: int, num: int):
@@ -39,7 +44,7 @@ def runCode(addOrDelTypeCookie: int, addOrDelValCookie: int, num: int):
         driver.implicitly_wait(2)
         time.sleep(15)
 
-        driver.get("http://localhost:3000/")
+        driver.get("http://localhost:5000/")
         if addOrDelTypeCookie == 1:
             driver.add_cookie({"name": "format", "value": "at"})
             # addOrDelTypeCookie = 0
@@ -64,7 +69,6 @@ def runCode(addOrDelTypeCookie: int, addOrDelValCookie: int, num: int):
         for i in browserLogs:
             if "to run" in i["message"]:
                 timer = re.findall(r"\d*\.*\d+", i["message"])
-                # print(f"It took {timer[-1]} time to run on {i['message']}")
                 time_vals.append(float(timer[-1]))
         time.sleep(15)
     del time_vals[0]
